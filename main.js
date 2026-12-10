@@ -23,6 +23,7 @@ let lastFocusedTrigger = null;
 let typingTimeoutId = null;
 
 const WHATSAPP_NUMBER = "5543998150124";
+const WHATSAPP_DIRECT_MESSAGE = "Olá, vim do site e gostaria de falar com um especialista.";
 
 const triageFlows = {
   previdenciario: {
@@ -677,7 +678,11 @@ function startAreaSelection() {
   directButton.className = "chat-secondary";
   directButton.textContent = "Falar direto no WhatsApp";
   directButton.addEventListener("click", () => {
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}`, "_blank", "noopener,noreferrer");
+    window.open(
+      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_DIRECT_MESSAGE)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   });
   chatActions.append(directButton);
 }

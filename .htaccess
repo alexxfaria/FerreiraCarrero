@@ -1,0 +1,61 @@
+# Ferreira, Carrero & Advogados - configuração para hospedagem Apache (cPanel, Hostinger, Locaweb etc.)
+# Em GitHub Pages este arquivo é ignorado (não causa problema).
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Força HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://ferreiracarrero.com.br%{REQUEST_URI} [L,R=301]
+
+  # www -> sem www (endereço oficial: ferreiracarrero.com.br)
+  RewriteCond %{HTTP_HOST} ^www\.ferreiracarrero\.com\.br$ [NC]
+  RewriteRule ^ https://ferreiracarrero.com.br%{REQUEST_URI} [L,R=301]
+
+  # /index.html -> /
+  RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+  RewriteRule ^index\.html$ / [L,R=301]
+
+  # Endereços do site antigo (WordPress) -> página inicial
+  RewriteRule ^(nossa-equipe|contato|areas-de-atuacao|sobre|blog)/?$ / [L,R=301]
+  RewriteRule ^wp-(admin|login\.php|content|includes)(/.*)?$ / [L,R=301]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+
+  # HTML sempre atualizado; CSS/JS/imagens com cache longo (o ?v= no index.html renova quando mudar)
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|jpg|jpeg|png|svg|ico|webp)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml text/xml application/xml text/plain
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType image/svg+xml .svg
+  AddType application/manifest+json .webmanifest
+  AddCharset utf-8 .html .css .js .xml .txt
+</IfModule>
+
+# Não servir arquivos internos
+<FilesMatch "(^\.|\.(md|pdf|ps1|sh|zip)$)">
+  Require all denied
+</FilesMatch>
+<Files ".htaccess">
+  Require all denied
+</Files>
