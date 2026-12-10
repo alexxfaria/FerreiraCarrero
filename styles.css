@@ -249,6 +249,21 @@ img {
   background: rgba(255, 252, 247, 0.72);
 }
 
+.button-whatsapp {
+  color: #ffffff;
+  background: linear-gradient(135deg, #25d366, #128c4a);
+  box-shadow: 0 12px 28px rgba(18, 140, 74, 0.24);
+}
+
+.hero-badge a {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.hero-badge p {
+  margin: 0 0 6px;
+}
+
 .hero-visual,
 .text-card,
 .quote-card,
@@ -325,17 +340,770 @@ img {
   background: var(--surface);
 }
 
-.practice-card {
-  cursor: pointer;
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
+/* ---------- Cards de áreas de atuação: efeito interativo ---------- */
+
+.practice-grid {
+  perspective: 1200px;
 }
 
-.practice-card:hover,
-.practice-card:focus-visible {
-  transform: translateY(-3px);
-  border-color: rgba(89, 54, 24, 0.18);
-  background: rgba(255, 250, 244, 0.94);
-  box-shadow: 0 18px 40px rgba(59, 40, 18, 0.14);
+.practice-grid .practice-card {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --lift: 0px;
+  --scale: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  outline: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.practice-grid .practice-card.is-visible {
+  transform: translateY(var(--lift)) scale(var(--scale)) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    opacity 700ms ease,
+    transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 320ms ease,
+    background 320ms ease,
+    filter 320ms ease;
+}
+
+/* Brilho que segue o cursor */
+.practice-grid .practice-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background:
+    radial-gradient(420px circle at var(--mx) var(--my), rgba(163, 19, 24, 0.13), transparent 45%),
+    radial-gradient(240px circle at var(--mx) var(--my), rgba(214, 168, 92, 0.22), transparent 55%);
+  transition: opacity 320ms ease;
+}
+
+/* Borda em gradiente animado */
+.practice-grid .practice-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--angle, 0deg),
+    #a31318,
+    #d6a85c,
+    #8a5a2d,
+    #a31318
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes practiceBorderSpin {
+  to {
+    --angle: 360deg;
+  }
+}
+
+.practice-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Número pequeno vira um selo */
+.practice-card .practice-index {
+  align-self: flex-start;
+  padding: 4px 10px;
+  margin-left: -10px;
+  border-radius: 999px;
+  transition: background 320ms ease, color 320ms ease, margin 320ms ease, transform 320ms ease;
+}
+
+/* Número gigante em marca d'água */
+.practice-card .practice-watermark {
+  position: absolute;
+  right: 10px;
+  bottom: -14px;
+  z-index: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 9.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-transform: none;
+  color: var(--header-red);
+  opacity: 0;
+  transform: translate(30px, 30px) scale(0.6) rotate(-8deg);
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+  user-select: none;
+}
+
+.practice-card h3 {
+  transition: color 320ms ease, transform 320ms ease;
+  transform: translateZ(0);
+}
+
+.practice-card p {
+  transition: color 320ms ease;
+}
+
+/* "Ver detalhes" que desliza para cima */
+.practice-card .practice-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--header-red);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 320ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.practice-card .practice-more i {
+  font-style: normal;
+  display: inline-block;
+  transition: transform 320ms ease;
+}
+
+/* ---- Estado ativo (hover ou foco pelo teclado) ---- */
+.practice-grid .practice-card:hover,
+.practice-grid .practice-card:focus-visible,
+.practice-grid .practice-card.is-active {
+  --lift: -10px;
+  --scale: 1.035;
+  z-index: 2;
+  background: rgba(255, 251, 246, 0.98);
+  box-shadow:
+    0 30px 60px rgba(77, 8, 12, 0.16),
+    0 12px 24px rgba(59, 40, 18, 0.1);
+}
+
+.practice-grid .practice-card:hover::before,
+.practice-grid .practice-card:focus-visible::before,
+.practice-grid .practice-card:hover::after,
+.practice-grid .practice-card:focus-visible::after,
+.practice-grid .practice-card.is-active::before,
+.practice-grid .practice-card.is-active::after {
+  opacity: 1;
+}
+
+.practice-grid .practice-card:hover::after,
+.practice-grid .practice-card:focus-visible::after,
+.practice-grid .practice-card.is-active::after {
+  animation: practiceBorderSpin 4s linear infinite;
+}
+
+.practice-grid .practice-card:hover .practice-index,
+.practice-grid .practice-card:focus-visible .practice-index,
+.practice-grid .practice-card.is-active .practice-index {
+  margin-left: 0;
+  background: var(--header-red);
+  color: #fff8f0;
+}
+
+.practice-grid .practice-card:hover .practice-watermark,
+.practice-grid .practice-card:focus-visible .practice-watermark,
+.practice-grid .practice-card.is-active .practice-watermark {
+  opacity: 0.07;
+  transform: translate(0, 0) scale(1) rotate(0deg);
+}
+
+.practice-grid .practice-card:hover h3,
+.practice-grid .practice-card:focus-visible h3,
+.practice-grid .practice-card.is-active h3 {
+  color: var(--header-red);
+  transform: translateZ(30px);
+}
+
+.practice-grid .practice-card:hover p,
+.practice-grid .practice-card:focus-visible p,
+.practice-grid .practice-card.is-active p {
+  color: #4a3826;
+}
+
+.practice-grid .practice-card:hover .practice-more,
+.practice-grid .practice-card:focus-visible .practice-more,
+.practice-grid .practice-card.is-active .practice-more {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.practice-grid .practice-card:hover .practice-more i,
+.practice-grid .practice-card.is-active .practice-more i {
+  transform: translateX(5px);
+}
+
+/* Os outros cards recuam para destacar o escolhido */
+@media (hover: hover) and (pointer: fine) {
+  .practice-grid:has(.practice-card:hover) .practice-card.is-visible:not(:hover) {
+    opacity: 0.55;
+    filter: saturate(0.6) blur(0.6px);
+    --scale: 0.985;
+  }
+}
+
+/* Clique: leve "afundada" */
+.practice-grid .practice-card:active {
+  --scale: 1.01;
+  --lift: -6px;
+}
+
+/* Em telas de toque o "Ver detalhes" fica sempre visível */
+@media (hover: none) {
+  .practice-card .practice-more {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .practice-grid .practice-card,
+  .practice-grid .practice-card * {
+    transition-duration: 1ms !important;
+    animation: none !important;
+  }
+
+.practice-grid .practice-card:hover,
+.practice-grid .practice-card:focus-visible,
+.practice-grid .practice-card.is-active {
+    --rx: 0deg !important;
+    --ry: 0deg !important;
+    --scale: 1;
+  }
+}
+
+/* ---------- Cards da equipe: efeito interativo ---------- */
+
+.team-grid {
+  perspective: 1200px;
+}
+
+.team-grid .team-card {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --lift: 0px;
+  --scale: 1;
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.team-grid .team-card.is-visible {
+  transform: translateY(var(--lift)) scale(var(--scale)) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    opacity 700ms ease,
+    transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 320ms ease,
+    background 320ms ease,
+    filter 320ms ease;
+}
+
+.team-grid .team-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background:
+    radial-gradient(380px circle at var(--mx) var(--my), rgba(163, 19, 24, 0.14), transparent 45%),
+    radial-gradient(220px circle at var(--mx) var(--my), rgba(214, 168, 92, 0.24), transparent 55%);
+  transition: opacity 320ms ease;
+}
+
+.team-grid .team-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle, 0deg), #a31318, #d6a85c, #8a5a2d, #a31318);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.team-photo-wrap {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.team-grid .team-photo {
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 500ms ease;
+}
+
+.team-photo-veil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 18px 22px;
+  background: linear-gradient(
+    to top,
+    rgba(120, 10, 14, 0.82) 0%,
+    rgba(120, 10, 14, 0.28) 38%,
+    transparent 62%
+  );
+  color: #fff8f0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 360ms ease, transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+
+.team-photo-veil i {
+  font-style: normal;
+  display: inline-block;
+  transition: transform 320ms ease;
+}
+
+.team-grid .team-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.team-grid .team-role,
+.team-grid .team-copy h3,
+.team-grid .team-oab {
+  transition: color 320ms ease, background 320ms ease, transform 320ms ease;
+}
+
+.team-watermark {
+  position: absolute;
+  right: 12px;
+  bottom: -20px;
+  z-index: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 7.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--header-red);
+  opacity: 0;
+  transform: translate(24px, 24px) scale(0.6) rotate(-8deg);
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---- Estado ativo (hover ou foco no botão pelo teclado) ---- */
+.team-grid .team-card:hover,
+.team-grid .team-card:focus-within,
+.team-grid .team-card.is-active {
+  --lift: -10px;
+  --scale: 1.035;
+  z-index: 2;
+  box-shadow:
+    0 30px 60px rgba(77, 8, 12, 0.18),
+    0 12px 24px rgba(59, 40, 18, 0.1);
+}
+
+.team-grid .team-card:hover::before,
+.team-grid .team-card:focus-within::before,
+.team-grid .team-card:hover::after,
+.team-grid .team-card:focus-within::after,
+.team-grid .team-card.is-active::before,
+.team-grid .team-card.is-active::after {
+  opacity: 1;
+}
+
+.team-grid .team-card:hover::after,
+.team-grid .team-card:focus-within::after,
+.team-grid .team-card.is-active::after {
+  animation: practiceBorderSpin 4s linear infinite;
+}
+
+.team-grid .team-card:hover .team-photo,
+.team-grid .team-card:focus-within .team-photo,
+.team-grid .team-card.is-active .team-photo {
+  transform: scale(1.08);
+  filter: saturate(1.08) contrast(1.04);
+}
+
+.team-grid .team-card:hover .team-photo-veil,
+.team-grid .team-card:focus-within .team-photo-veil,
+.team-grid .team-card.is-active .team-photo-veil {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.team-grid .team-card:hover .team-photo-veil i,
+.team-grid .team-card.is-active .team-photo-veil i {
+  transform: translateX(5px);
+}
+
+.team-grid .team-card:hover .team-role,
+.team-grid .team-card:focus-within .team-role,
+.team-grid .team-card.is-active .team-role {
+  background: var(--header-red);
+  color: #fff8f0;
+}
+
+.team-grid .team-card:hover h3,
+.team-grid .team-card:focus-within h3,
+.team-grid .team-card.is-active h3 {
+  color: var(--header-red);
+  transform: translateZ(30px);
+}
+
+.team-grid .team-card:hover .team-modal-trigger,
+.team-grid .team-card:focus-within .team-modal-trigger,
+.team-grid .team-card.is-active .team-modal-trigger {
+  background: var(--header-red);
+  border-color: var(--header-red);
+  color: #fff8f0;
+}
+
+.team-grid .team-card:hover .team-watermark,
+.team-grid .team-card:focus-within .team-watermark,
+.team-grid .team-card.is-active .team-watermark {
+  opacity: 0.08;
+  transform: translate(0, 0) scale(1) rotate(0deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .team-grid:has(.team-card:hover) .team-card.is-visible:not(:hover) {
+    opacity: 0.55;
+    filter: saturate(0.5) blur(0.6px);
+    --scale: 0.985;
+  }
+}
+
+.team-grid .team-card:active {
+  --scale: 1.01;
+  --lift: -6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-grid .team-card,
+  .team-grid .team-card * {
+    transition-duration: 1ms !important;
+    animation: none !important;
+  }
+
+.team-grid .team-card:hover,
+.team-grid .team-card:focus-within,
+.team-grid .team-card.is-active {
+    --rx: 0deg !important;
+    --ry: 0deg !important;
+    --scale: 1;
+  }
+}
+
+/* ---------- Dúvidas comuns: efeito interativo ---------- */
+
+.faq-list {
+  perspective: 1600px;
+}
+
+.faq-list .faq-item {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --lift: 0px;
+  --scale: 1;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+
+.faq-list .faq-item.is-visible {
+  transform: translateY(var(--lift)) scale(var(--scale)) rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    opacity 700ms ease,
+    transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 320ms ease,
+    background 320ms ease,
+    filter 320ms ease;
+}
+
+/* Brilho seguindo o cursor */
+.faq-list .faq-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  background:
+    radial-gradient(520px circle at var(--mx) var(--my), rgba(163, 19, 24, 0.1), transparent 45%),
+    radial-gradient(260px circle at var(--mx) var(--my), rgba(214, 168, 92, 0.2), transparent 55%);
+  transition: opacity 320ms ease;
+}
+
+/* Borda em gradiente */
+.faq-list .faq-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angle, 0deg), #a31318, #d6a85c, #8a5a2d, #a31318);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.faq-list .faq-item summary {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.faq-index {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  background: rgba(138, 90, 45, 0.08);
+  transition: background 320ms ease, color 320ms ease;
+}
+
+.faq-question {
+  flex: 1;
+  transition: color 320ms ease, transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Ícone + que vira × */
+.faq-icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 252, 247, 0.8);
+  transition: background 320ms ease, border-color 320ms ease, transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.faq-icon::before,
+.faq-icon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  margin: -1px 0 0 -6px;
+  border-radius: 2px;
+  background: var(--accent-strong);
+  transition: background 320ms ease;
+}
+
+.faq-icon::after {
+  transform: rotate(90deg);
+}
+
+.faq-item[open] .faq-icon {
+  transform: rotate(135deg);
+  background: var(--header-red);
+  border-color: var(--header-red);
+}
+
+.faq-item[open] .faq-icon::before,
+.faq-item[open] .faq-icon::after {
+  background: #fff8f0;
+}
+
+/* Resposta aparece suavemente */
+.faq-list .faq-item p {
+  position: relative;
+  z-index: 1;
+  padding-left: 54px;
+}
+
+.faq-item[open] p {
+  animation: faqReveal 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes faqReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* "?" gigante em marca d'água */
+.faq-watermark {
+  position: absolute;
+  right: 70px;
+  top: 50%;
+  z-index: 0;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--header-red);
+  opacity: 0;
+  transform: translate(30px, -50%) scale(0.6) rotate(-14deg);
+  transition: opacity 420ms ease, transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---- Estado ativo ---- */
+.faq-list .faq-item:hover,
+.faq-list .faq-item:focus-within,
+.faq-list .faq-item[open],
+.faq-list .faq-item.is-active {
+  background: rgba(255, 251, 246, 0.98);
+}
+
+.faq-list .faq-item:hover,
+.faq-list .faq-item:focus-within,
+.faq-list .faq-item.is-active {
+  --lift: -4px;
+  --scale: 1.012;
+  z-index: 2;
+  box-shadow:
+    0 24px 50px rgba(77, 8, 12, 0.14),
+    0 10px 20px rgba(59, 40, 18, 0.08);
+}
+
+.faq-list .faq-item:hover::before,
+.faq-list .faq-item:focus-within::before,
+.faq-list .faq-item:hover::after,
+.faq-list .faq-item:focus-within::after,
+.faq-list .faq-item[open]::after,
+.faq-list .faq-item.is-active::before,
+.faq-list .faq-item.is-active::after {
+  opacity: 1;
+}
+
+.faq-list .faq-item:hover::after,
+.faq-list .faq-item:focus-within::after,
+.faq-list .faq-item.is-active::after {
+  animation: practiceBorderSpin 4s linear infinite;
+}
+
+.faq-list .faq-item:hover .faq-index,
+.faq-list .faq-item:focus-within .faq-index,
+.faq-list .faq-item[open] .faq-index,
+.faq-list .faq-item.is-active .faq-index {
+  background: var(--header-red);
+  color: #fff8f0;
+}
+
+.faq-list .faq-item:hover .faq-question,
+.faq-list .faq-item:focus-within .faq-question,
+.faq-list .faq-item[open] .faq-question,
+.faq-list .faq-item.is-active .faq-question {
+  color: var(--header-red);
+}
+
+.faq-list .faq-item:hover .faq-question,
+.faq-list .faq-item.is-active .faq-question {
+  transform: translateX(6px);
+}
+
+.faq-list .faq-item:hover .faq-icon,
+.faq-list .faq-item.is-active .faq-icon {
+  border-color: rgba(163, 19, 24, 0.4);
+}
+
+.faq-list .faq-item:not([open]):hover .faq-icon {
+  transform: rotate(90deg);
+}
+
+.faq-list .faq-item:hover .faq-watermark,
+.faq-list .faq-item:focus-within .faq-watermark,
+.faq-list .faq-item[open] .faq-watermark,
+.faq-list .faq-item.is-active .faq-watermark {
+  opacity: 0.07;
+  transform: translate(0, -50%) scale(1) rotate(0deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .faq-list:has(.faq-item:hover) .faq-item.is-visible:not(:hover):not([open]) {
+    opacity: 0.55;
+    filter: saturate(0.6) blur(0.4px);
+  }
+}
+
+@media (max-width: 560px) {
+  .faq-list .faq-item summary {
+    gap: 12px;
+  }
+
+  .faq-list .faq-item p {
+    padding-left: 0;
+  }
+
+  .faq-watermark {
+    right: 50px;
+    font-size: 6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-list .faq-item,
+  .faq-list .faq-item * {
+    transition-duration: 1ms !important;
+    animation: none !important;
+  }
+
+.faq-list .faq-item:hover,
+.faq-list .faq-item:focus-within,
+.faq-list .faq-item.is-active {
+    --rx: 0deg !important;
+    --ry: 0deg !important;
+    --scale: 1;
+  }
 }
 
 .quote-card {
@@ -354,6 +1122,10 @@ img {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
+}
+
+.practice-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .practice-card span {
@@ -381,6 +1153,23 @@ img {
 
 .team-copy {
   padding: 22px;
+}
+
+.team-role {
+  display: inline-block;
+  margin: 0 0 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(163, 19, 24, 0.08);
+  color: var(--header-red);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.team-copy .team-role + h3 {
+  margin-top: 10px;
 }
 
 .team-oab {
@@ -546,6 +1335,12 @@ body.modal-open {
   color: var(--accent-strong);
 }
 
+.contact-band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .faq-list {
   display: grid;
   gap: 14px;
@@ -585,11 +1380,61 @@ body.modal-open {
   gap: 24px;
 }
 
+.footer-top {
+  flex-direction: column;
+  gap: 32px;
+}
+
+.footer-brand {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
 .footer-columns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: 1.15fr 1.15fr 1fr 0.9fr;
+  gap: 32px;
   flex: 1;
+}
+
+.footer-columns > div {
+  min-width: 0;
+}
+
+.footer-columns a {
+  overflow-wrap: anywhere;
+}
+
+.footer-columns a[href^="tel:"] {
+  white-space: nowrap;
+}
+
+.footer-columns p {
+  margin: 0 0 6px;
+}
+
+.footer-columns a:not(.social-link) {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.footer-brand p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.footer-link-button,
+.chat-notice-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.footer-link-button {
+  color: var(--accent-strong);
 }
 
 .social-link {
@@ -604,8 +1449,9 @@ body.modal-open {
 }
 
 .social-icon {
-  width: 28px;
-  height: 28px;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -615,6 +1461,43 @@ body.modal-open {
   color: var(--accent-strong);
   font-size: 0.95rem;
   font-weight: 800;
+  transition: transform 220ms ease, background 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+
+.social-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.social-icon-instagram {
+  color: #ffffff;
+  border: 0;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
+
+.social-icon-whatsapp {
+  color: #ffffff;
+  border: 0;
+  background: linear-gradient(135deg, #25d366, #128c4a);
+}
+
+.social-icon-whatsapp svg {
+  width: 18px;
+  height: 18px;
+}
+
+.social-link:hover .social-icon,
+.social-link:focus-visible .social-icon {
+  transform: translateY(-2px) scale(1.08);
+}
+
+.social-link:hover span:last-child,
+.social-link:focus-visible span:last-child {
+  text-decoration: underline;
+}
+
+.footer-bottom p {
+  margin: 0;
 }
 
 .footer-bottom {
@@ -641,7 +1524,7 @@ body.modal-open {
   width: min(420px, calc(100vw - 28px));
   height: min(760px, calc(100vh - 120px));
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto auto 1fr auto;
   overflow: hidden;
   border: 1px solid rgba(89, 54, 24, 0.12);
   border-radius: 28px;
@@ -707,6 +1590,21 @@ body.modal-open {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.14);
   color: #fff5ea;
+}
+
+.chat-notice {
+  margin: 0;
+  padding: 10px 18px;
+  background: #fff3d6;
+  border-bottom: 1px solid rgba(138, 90, 45, 0.18);
+  color: #5b3d14;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.chat-notice-link {
+  color: #5b3d14;
+  font-weight: 700;
 }
 
 .chat-progress {
@@ -922,19 +1820,202 @@ body.modal-open {
   font-weight: 800;
 }
 
+/* ---------- Entradas ao rolar a página ---------- */
+
 .reveal {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 700ms ease, transform 700ms ease;
 }
 
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  animation: var(--reveal-anim, revealUp) 900ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms) both;
 }
 
-.reveal-delay {
-  transition-delay: 120ms;
+/* Depois que a entrada termina, a animação sai e o hover volta a mandar */
+.reveal.is-visible.reveal-done {
+  animation: none;
+}
+
+[data-reveal="up"] { --reveal-anim: revealUp; }
+[data-reveal="left"] { --reveal-anim: revealLeft; }
+[data-reveal="right"] { --reveal-anim: revealRight; }
+[data-reveal="zoom"] { --reveal-anim: revealZoom; }
+[data-reveal="mask"] { --reveal-anim: revealMask; }
+[data-reveal="curtain"] { --reveal-anim: revealCurtain; }
+[data-reveal="flip"] { --reveal-anim: revealFlip; }
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(46px);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes revealLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-70px) rotate(-3deg);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes revealRight {
+  from {
+    opacity: 0;
+    transform: translateX(70px) rotate(3deg);
+    filter: blur(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes revealZoom {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+    filter: blur(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Títulos saem de "trás" de uma máscara */
+@keyframes revealMask {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(36px);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 -20% 0);
+    transform: none;
+  }
+}
+
+/* Cards da equipe abrem como uma cortina */
+@keyframes revealCurtain {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0 round 22px);
+    transform: translateY(40px);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 22px);
+    transform: none;
+  }
+}
+
+/* Dúvidas giram de leve, como uma página virando */
+@keyframes revealFlip {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateX(-55deg) translateY(30px);
+    transform-origin: top center;
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+    transform-origin: top center;
+  }
+}
+
+/* A foto da equipe dá um "respiro" de zoom enquanto a cortina abre */
+.team-card.is-visible:not(.reveal-done) .team-photo {
+  animation: revealPhoto 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms) both;
+}
+
+@keyframes revealPhoto {
+  from {
+    transform: scale(1.25);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+/* A linha do "eyebrow" dos títulos cresce */
+.section-heading .eyebrow,
+.hero-copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-heading .eyebrow::before,
+.hero-copy .eyebrow::before {
+  content: "";
+  width: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--header-red), #d6a85c);
+  transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 250ms;
+}
+
+.section-heading.is-visible .eyebrow::before,
+.hero-copy.is-visible .eyebrow::before {
+  width: 34px;
+}
+
+/* Barra de progresso de leitura */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  height: 3px;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
+  background: linear-gradient(90deg, var(--header-red), #d6a85c);
+  box-shadow: 0 0 10px rgba(163, 19, 24, 0.45);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal.is-visible {
+    opacity: 1;
+    animation: none !important;
+  }
+
+  .team-card .team-photo {
+    animation: none !important;
+  }
+
+  .scroll-progress {
+    display: none;
+  }
 }
 
 @media (max-width: 1100px) {
@@ -1060,5 +2141,27 @@ body.modal-open {
 
   .whatsapp-float span {
     display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .hero h1 {
+    font-size: 2.35rem;
+    line-height: 1;
+    max-width: none;
+  }
+
+  .hero-actions .button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 820px) {
+  .site-footer {
+    margin-bottom: 96px;
+  }
+
+  .footer-bottom {
+    gap: 12px;
   }
 }

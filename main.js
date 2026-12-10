@@ -38,7 +38,7 @@ const triageFlows = {
         type: "choice",
         options: [
           "Aposentadoria por idade",
-          "Aposentadoria por tempo de contribuição",
+          "Aposentadoria por tempo de contribuição e regras de transição",
           "Aposentadoria especial",
           "Auxílio-doença ou incapacidade",
           "BPC/LOAS",
@@ -240,6 +240,55 @@ const triageFlows = {
       ];
     },
   },
+  consumidor: {
+    label: "Consumidor",
+    intro:
+      "Vamos registrar os pontos principais do problema de consumo para o escritório receber a demanda organizada.",
+    steps: [
+      { id: "name", label: "Qual é o seu nome completo?", type: "text", placeholder: "Digite seu nome" },
+      {
+        id: "topic",
+        label: "Qual é o problema principal?",
+        type: "choice",
+        options: [
+          "Cobrança indevida",
+          "Nome negativado indevidamente",
+          "Produto com defeito",
+          "Serviço mal prestado ou não prestado",
+          "Banco ou cartão de crédito",
+          "Outro assunto de consumo",
+        ],
+      },
+      {
+        id: "supplier",
+        label: "Com quem é o problema?",
+        type: "choice",
+        options: ["Loja ou comércio", "Banco ou financeira", "Operadora (telefonia, internet, energia)", "Plano de saúde", "Outro fornecedor"],
+      },
+      {
+        id: "complaint",
+        label: "Você já tentou resolver diretamente com a empresa?",
+        type: "choice",
+        options: ["Sim, sem solução", "Ainda não", "Fiz reclamação no Procon/consumidor.gov"],
+      },
+      {
+        id: "details",
+        label: "Descreva o caso resumidamente.",
+        type: "textarea",
+        placeholder: "Ex.: data da compra, valor cobrado, o que foi prometido e não cumprido...",
+      },
+    ],
+    summary(answers) {
+      return [
+        `Nome: ${answers.name}`,
+        `Área: Consumidor`,
+        `Problema principal: ${answers.topic}`,
+        `Fornecedor envolvido: ${answers.supplier}`,
+        `Tentativa de solução direta: ${answers.complaint}`,
+        `Resumo do caso: ${answers.details}`,
+      ];
+    },
+  },
   empresarial: {
     label: "Empresarial",
     intro:
@@ -363,6 +412,55 @@ const triageFlows = {
         `Área: Administrativo`,
         `Tema principal: ${answers.topic}`,
         `Fase do caso: ${answers.stage}`,
+        `Existe prazo: ${answers.deadline}`,
+        `Resumo do caso: ${answers.details}`,
+      ];
+    },
+  },
+  eleitoral: {
+    label: "Eleitoral",
+    intro:
+      "Vamos registrar os dados principais da demanda eleitoral antes do encaminhamento ao atendimento.",
+    steps: [
+      { id: "name", label: "Qual é o seu nome completo?", type: "text", placeholder: "Digite seu nome" },
+      {
+        id: "profile",
+        label: "Você busca atendimento como:",
+        type: "choice",
+        options: ["Candidato ou pré-candidato", "Partido político", "Coligação ou federação", "Eleitor", "Outro"],
+      },
+      {
+        id: "topic",
+        label: "Qual é o tema principal?",
+        type: "choice",
+        options: [
+          "Registro de candidatura",
+          "Propaganda eleitoral",
+          "Prestação de contas",
+          "Representação ou ação eleitoral",
+          "Consultoria preventiva para campanha",
+          "Outro assunto eleitoral",
+        ],
+      },
+      {
+        id: "deadline",
+        label: "Existe prazo em andamento?",
+        type: "choice",
+        options: ["Sim", "Não", "Não sei informar"],
+      },
+      {
+        id: "details",
+        label: "Descreva resumidamente a situação.",
+        type: "textarea",
+        placeholder: "Ex.: município, cargo, notificação recebida, fase do processo...",
+      },
+    ],
+    summary(answers) {
+      return [
+        `Nome: ${answers.name}`,
+        `Área: Eleitoral`,
+        `Perfil: ${answers.profile}`,
+        `Tema principal: ${answers.topic}`,
         `Existe prazo: ${answers.deadline}`,
         `Resumo do caso: ${answers.details}`,
       ];
@@ -821,18 +919,234 @@ if (chatOpenTriggers.length > 0) {
   });
 }
 
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      }
-    });
-  },
-  {
-    threshold: 0.16,
-  }
-);
+// Cards interativos (áreas de atuação e equipe): marca d'água, chamada "Ver ..." e inclinação 3D seguindo o mouse.
+(() => {
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-revealItems.forEach((item) => observer.observe(item));
+  const attachTilt = (card, maxTilt) => {
+    if (!canHover) {
+      return;
+    }
+
+    let frame = null;
+
+    card.addEventListener("pointermove", (event) => {
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        card.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+        if (!reduceMotion) {
+          card.style.setProperty("--rx", `${((0.5 - y) * maxTilt).toFixed(2)}deg`);
+          card.style.setProperty("--ry", `${((x - 0.5) * maxTilt).toFixed(2)}deg`);
+        }
+      });
+    });
+
+    card.addEventListener("pointerleave", () => {
+      if (frame) cancelAnimationFrame(frame);
+      card.style.setProperty("--rx", "0deg");
+      card.style.setProperty("--ry", "0deg");
+    });
+  };
+
+  const makeWatermark = (className, text) => {
+    const watermark = document.createElement("span");
+    watermark.className = className;
+    watermark.setAttribute("aria-hidden", "true");
+    watermark.textContent = text;
+    return watermark;
+  };
+
+  // Áreas de atuação
+  document.querySelectorAll(".practice-grid .practice-card").forEach((card) => {
+    const index = card.querySelector(":scope > span");
+    if (index) index.classList.add("practice-index");
+    card.prepend(makeWatermark("practice-watermark", index ? index.textContent.trim() : ""));
+
+    const more = document.createElement("span");
+    more.className = "practice-more";
+    more.setAttribute("aria-hidden", "true");
+    more.innerHTML = "Ver detalhes <i>→</i>";
+    card.append(more);
+
+    attachTilt(card, 7);
+  });
+
+  // Equipe
+  document.querySelectorAll(".team-grid .team-card").forEach((card) => {
+    const photo = card.querySelector(".team-photo");
+    const name = card.querySelector("h3");
+    const button = card.querySelector(".team-modal-trigger");
+
+    if (photo) {
+      const wrap = document.createElement("div");
+      wrap.className = "team-photo-wrap";
+      photo.replaceWith(wrap);
+      wrap.append(photo);
+
+      const veil = document.createElement("span");
+      veil.className = "team-photo-veil";
+      veil.setAttribute("aria-hidden", "true");
+      veil.innerHTML = "Ver currículo <i>→</i>";
+      wrap.append(veil);
+    }
+
+    if (name) {
+      const words = name.textContent.trim().split(/\s+/);
+      const initials = (words[0][0] + words[words.length - 1][0]).toUpperCase();
+      card.append(makeWatermark("team-watermark", initials));
+    }
+
+    // O card inteiro abre o currículo (o botão continua sendo o alvo do teclado).
+    if (button) {
+      card.addEventListener("click", (event) => {
+        if (!event.target.closest(".team-modal-trigger")) {
+          button.click();
+        }
+      });
+    }
+
+    attachTilt(card, 6);
+  });
+
+  // Dúvidas comuns
+  document.querySelectorAll(".faq-list .faq-item").forEach((item, i) => {
+    const summary = item.querySelector("summary");
+    if (!summary) {
+      return;
+    }
+
+    const number = document.createElement("span");
+    number.className = "faq-index";
+    number.setAttribute("aria-hidden", "true");
+    number.textContent = String(i + 1).padStart(2, "0");
+
+    const text = document.createElement("span");
+    text.className = "faq-question";
+    while (summary.firstChild) text.append(summary.firstChild);
+
+    const icon = document.createElement("span");
+    icon.className = "faq-icon";
+    icon.setAttribute("aria-hidden", "true");
+
+    summary.append(number, text, icon);
+    item.append(makeWatermark("faq-watermark", "?"));
+
+    attachTilt(item, 1.6);
+  });
+})();
+
+// ---------- Entradas ao rolar a página ----------
+(() => {
+  const isNarrow = window.matchMedia("(max-width: 820px)").matches;
+  const setReveal = (selector, type) => {
+    document.querySelectorAll(selector).forEach((el) => {
+      if (!el.dataset.reveal) el.dataset.reveal = type;
+    });
+  };
+
+  setReveal(".hero-copy", "up");
+  setReveal(".hero-visual", "zoom");
+  setReveal(".section-heading", "mask");
+  setReveal(".text-card", "left");
+  setReveal(".quote-card", "right");
+  setReveal(".team-card", "curtain");
+  setReveal(".contact-band", "zoom");
+  setReveal(".faq-item", "flip");
+
+  // Áreas de atuação: no celular alternam esquerda/direita; no desktop, por coluna.
+  document.querySelectorAll(".practice-grid .practice-card").forEach((card, i) => {
+    card.dataset.reveal = isNarrow
+      ? (i % 2 === 0 ? "left" : "right")
+      : ["left", "up", "right"][i % 3];
+  });
+
+  const finish = (el) => el.classList.add("reveal-done");
+
+  revealItems.forEach((el) => {
+    el.addEventListener("animationend", (event) => {
+      if (event.target === el) finish(el);
+    });
+  });
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      // Elementos que entram juntos aparecem em cascata.
+      const entering = entries.filter((entry) => entry.isIntersecting);
+      entering.forEach((entry, order) => {
+        const el = entry.target;
+        const delay = Math.min(order, 5) * 110;
+        el.style.setProperty("--reveal-delay", `${delay}ms`);
+        el.classList.add("is-visible");
+        // Garantia caso a animação não dispare (ex.: movimento reduzido).
+        window.setTimeout(() => finish(el), delay + 1600);
+        observer.unobserve(el);
+      });
+    },
+    {
+      threshold: 0.12,
+      rootMargin: "0px 0px -8% 0px",
+    }
+  );
+
+  revealItems.forEach((item) => observer.observe(item));
+})();
+
+// ---------- Celular: o card que passa pelo meio da tela "acende" ----------
+(() => {
+  if (!window.matchMedia("(hover: none)").matches) {
+    return;
+  }
+
+  const cards = document.querySelectorAll(
+    ".practice-grid .practice-card, .team-grid .team-card, .faq-list .faq-item"
+  );
+
+  const focusObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        entry.target.classList.toggle("is-active", entry.isIntersecting);
+      });
+    },
+    {
+      rootMargin: "-42% 0px -42% 0px",
+      threshold: 0,
+    }
+  );
+
+  cards.forEach((card) => focusObserver.observe(card));
+})();
+
+// ---------- Barra de progresso de leitura ----------
+(() => {
+  const bar = document.createElement("div");
+  bar.className = "scroll-progress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.append(bar);
+
+  let ticking = false;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const value = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    bar.style.setProperty("--progress", value.toFixed(4));
+    ticking = false;
+  };
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    },
+    { passive: true }
+  );
+  window.addEventListener("resize", update);
+  update();
+})();
